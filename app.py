@@ -1999,10 +1999,13 @@ DATE_FMT = "%#m/%#d/%y, %#I:%M %p" if platform.system() == "Windows" else "%-m/%
 
 
 def _get_toast_token():
+    # api_tokens holds one row per service (e.g. 'toast', 'toast_menu_sync'); always use
+    # the main Toast token, never whichever row Postgres happens to return first.
     with engine.connect() as conn:
         row = conn.execute(text("""
             SELECT access_token
             FROM api_tokens
+            WHERE service_name = 'toast'
             LIMIT 1
         """)).first()
     if not row:
